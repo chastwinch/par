@@ -20,12 +20,20 @@ Home Assistant config for Xeno's toothbrushing pocket-money system.
 
 ## How it works
 
+Four automations: brushing logic, notification actions, daily AM/PM reset,
+and monthly payout reset.
+
 - **Auto-approve (>= 120s open)**: marks AM/PM brushed, adds £0.75
-  (capped at £45/month), plays a success sound.
+  (capped at £45/month), plays a success sound. A later brush in a
+  period that is already marked brushed is ignored.
 - **Pending review (10-119s open)**: sends an actionable notification
   to the parent with Approve/Deny buttons; the AM/PM slot is recorded
   in `input_text.xeno_pending_period` so approving later (even outside
-  the AM/PM window) still credits the right one.
+  the AM/PM window) still credits the right one. Approve/Deny only
+  apply while a review is pending.
 - **Ignored (< 10s open)**: filters out accidental knocks.
+- **Daily reset**: at 00:00, turns off `xeno_brushed_am` and
+  `xeno_brushed_pm`. Pending review state is left intact so an
+  unreviewed evening brush can still be approved the next morning.
 - **Monthly reset**: on the last calendar day of the month at 23:59,
   notifies the parent of the final balance and resets everything to 0.
