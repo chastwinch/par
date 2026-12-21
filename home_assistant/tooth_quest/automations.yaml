@@ -49,6 +49,18 @@ automation:
                 data:
                   media_content_id: media-source://media_source/local/tooth_quest/success.mp3
                   media_content_type: music
+              - if:
+                  - condition: template
+                    value_template: "{{ states('input_text.xeno_pending_period') == current_period }}"
+                then:
+                  - action: input_boolean.turn_off
+                    target:
+                      entity_id: input_boolean.xeno_brushed_pending
+                  - action: input_text.set_value
+                    target:
+                      entity_id: input_text.xeno_pending_period
+                    data:
+                      value: ""
 
           - conditions:
               - condition: template
@@ -149,8 +161,9 @@ automation:
   - id: tooth_quest_daily_reset
     alias: "Tooth Quest - Daily AM/PM Reset"
     description: >
-      Clears AM/PM brushed flags at midnight. Leaves pending review intact
-      so an unreviewed evening brush can still be approved the next morning.
+      Clears AM/PM brushed flags and pending period at midnight. Leaves
+      pending review on so an unreviewed evening brush can still be
+      approved the next morning without marking today's slot.
     mode: single
     triggers:
       - trigger: time
@@ -161,6 +174,11 @@ automation:
           entity_id:
             - input_boolean.xeno_brushed_am
             - input_boolean.xeno_brushed_pm
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.xeno_pending_period
+        data:
+          value: ""
 
   - id: tooth_quest_monthly_reset
     alias: "Tooth Quest - Monthly Payout Reset"

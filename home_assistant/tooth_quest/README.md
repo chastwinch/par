@@ -25,7 +25,9 @@ and monthly payout reset.
 
 - **Auto-approve (>= 120s open)**: marks AM/PM brushed, adds £0.75
   (capped at £45/month), plays a success sound. A later brush in a
-  period that is already marked brushed is ignored.
+  period that is already marked brushed is ignored. If a pending
+  review exists for the same period, it is cleared so Approve cannot
+  credit that period twice.
 - **Pending review (10-119s open)**: sends an actionable notification
   to the parent with Approve/Deny buttons; the AM/PM slot is recorded
   in `input_text.xeno_pending_period` so approving later (even outside
@@ -33,7 +35,8 @@ and monthly payout reset.
   apply while a review is pending.
 - **Ignored (< 10s open)**: filters out accidental knocks.
 - **Daily reset**: at 00:00, turns off `xeno_brushed_am` and
-  `xeno_brushed_pm`. Pending review state is left intact so an
-  unreviewed evening brush can still be approved the next morning.
+  `xeno_brushed_pm` and clears `xeno_pending_period`. The pending
+  review flag stays on so an unreviewed evening brush can still be
+  approved the next morning without marking today's slot.
 - **Monthly reset**: on the last calendar day of the month at 23:59,
   notifies the parent of the final balance and resets everything to 0.
